@@ -1,0 +1,312 @@
+@page "/"
+@rendermode InteractiveServer
+@using System.Security.Claims
+@using System.Text.Json
+@using CodeInvestigationAssistant.Application.Features.Investigations
+@using CodeInvestigationAssistant.Application.Features.Sessions
+@using CodeInvestigationAssistant.Application.Features.Uploads
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.JSInterop
+@inject AuthenticationStateProvider Authentication
+@inject ISessionStore Sessions
+@inject IInvestigationRunner Runner
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Code Investigation Assistant</PageTitle>
+
+<main class="workspace">
+    <header>
+        <h1>Code Investigation Assistant</h1>
+        <p>Upload related source files, trace their behavior, and inspect the evidence.</p>
+    </header>
+
+    @if (Message is not null)
+    {
+        <p class="notice" role="status">@Message</p>
+    }
+
+    @if (SessionId is not Guid session)
+    {
+        <button type="button" @onclick="Start">New investigation</button>
+    }
+    else if (Available)
+    {
+        <section>
+            <h2>Source files</h2>
+            <form @ref="UploadForm" @onsubmit="UploadAsync" @onsubmit:preventDefault>
+                <AntiforgeryToken />
+                <label for="sources">UTF-8 source files or ZIP archives</label>
+                <input id="sources" type="file" multiple required />
+                <button type="submit" disabled="@Busy">Upload batch</button>
+            </form>
+            <button class="secondary" type="button" @onclick="Delete" disabled="@Busy">Delete investigation</button>
+            @if (SnapshotOptions.Length > 1)
+            {
+                <label for="snapshot">Snapshot</label>
+                <select id="snapshot" value="@Snapshot?.Id" @onchange="SelectSnapshot" disabled="@Busy">
+                    @for (var index = 0; index < SnapshotOptions.Length; index++)
+                    {
+                        <option value="@SnapshotOptions[index]">Snapshot @(index + 1)</option>
+                    }
+                </select>
+            }
+            @if (Snapshot is not null)
+            {
+                <details>
+                    <summary>@Snapshot.Files.Count uploaded files</summary>
+                    <ul>@foreach (var file in Snapshot.Files.Keys) { <li>@file</li> }</ul>
+                </details>
+            }
+        </section>
+
+        @if (Snapshot is not null)
+        {
+            <section>
+                <h2>Investigation</h2>
+                @if (Runner.IsPreview)
+                {
+                    <p class="notice">Scripted preview mode reads labeled test fixtures. To analyze real source, configure Azure OpenAI and start with the HTTPS profile.</p>
+                }
+                @if (!Confirmed)
+                {
+                    <p>Source excerpts may be sent to <strong>@Runner.Destination</strong>. Deleting this investigation clears local data.</p>
+                    <button type="button" disabled="@Busy" @onclick="Confirm">I’m authorized to share this snapshot</button>
+                    <button class="secondary" type="button" @onclick="Decline">Keep source local</button>
+                }
+                else if (Reports.Length == 0)
+                {
+                    <button type="button" disabled="@Busy" @onclick="() => RunAsync(null)">@(Runner.IsPreview ? "Run fixture preview" : "Analyze snapshot")</button>
+                }
+                else
+                {
+                    <form @onsubmit="AskAsync" @onsubmit:preventDefault>
+                        <label for="question">Follow-up question</label>
+                        <textarea id="question" maxlength="800" required @bind="Question"></textarea>
+                        <button type="submit" disabled="@Busy">Ask</button>
+                    </form>
+                    <a href="@($"/investigations/{session}/{Snapshot.Id}/report")" download>Download Markdown report</a>
+                }
+                @if (Busy)
+                {
+                    <button class="secondary" type="button" @onclick="Cancel">Cancel analysis</button>
+                }
+                @if (Update is not null)
+                {
+                    <div aria-live="polite">
+                        <h3>Tool activity · @Update.Status</h3>
+                        <ul>@foreach (var action in Update.Activity)
+                            {
+                                <li>@action.Tool · @action.Status · @action.Scope @(action.Truncated ? "· limited" : "")</li>
+                            }</ul>
+                    </div>
+                }
+                @foreach (var report in Reports)
+                {
+                    <article>
+                        <h3>@(report.Question ?? (Runner.IsPreview ? "Initial fixture preview" : "Initial analysis"))</h3>
+                        <p>Standards @report.StandardsVersion · @report.Status</p>
+                        @foreach (var claim in report.Claims)
+                        {
+                            <p><strong>@claim.Topic · @claim.Kind</strong> @claim.Text
+                                @if (claim.EvidenceId is not null)
+                                {
+                                    <a href="@($"#e-{report.RunId}-{claim.EvidenceId}")">@claim.EvidenceId</a>
+                                }
+                            </p>
+                        }
+                        @foreach (var finding in report.Findings)
+                        {
+                            <p><strong>@finding.RuleId · @finding.Obligation · @finding.Classification · @finding.Severity</strong>
+                                @finding.Impact @finding.Recommendation @finding.MissingContext
+                                <a href="@($"#e-{report.RunId}-{finding.Evidence.Id}")">@finding.Evidence.Id</a>
+                            </p>
+                        }
+                        @if (report.Evidence.Count > 0)
+                        {
+                            <details open>
+                                <summary>Source evidence</summary>
+                                @foreach (var evidence in report.Evidence)
+                                {
+                                    <div id="@($"e-{report.RunId}-{evidence.Id}")">
+                                        <p>@evidence.Id · @evidence.Path:@evidence.Start–@evidence.End</p>
+                                        <pre>@evidence.Excerpt</pre>
+                                    </div>
+                                }
+                            </details>
+                        }
+                        <ul>@foreach (var limitation in report.Limitations) { <li>@limitation</li> }</ul>
+                    </article>
+                }
+            </section>
+        }
+    }
+    else
+    {
+        <a href="/">Start another investigation</a>
+    }
+</main>
+
+@code {
+    [SupplyParameterFromQuery(Name = "session")]
+    public Guid? SessionId { get; set; }
+
+    private string? Owner { get; set; }
+    private string? Message { get; set; }
+    private bool Available { get; set; }
+    private bool Confirmed { get; set; }
+    private bool Busy { get; set; }
+    private string Question { get; set; } = "";
+    private SourceSnapshot? Snapshot { get; set; }
+    private Guid[] SnapshotOptions { get; set; } = [];
+    private RunReport[] Reports { get; set; } = [];
+    private RunUpdate? Update { get; set; }
+    private ElementReference UploadForm { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        Owner = (await Authentication.GetAuthenticationStateAsync()).User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (SessionId is not null)
+            Refresh(touch: true);
+    }
+
+    private void Start()
+    {
+        try
+        {
+            if (Owner is null)
+                throw new InvestigationException("Browser ownership could not be verified. Reload the page.");
+            Navigation.NavigateTo($"/?session={Sessions.Create(Owner)}", forceLoad: true);
+        }
+        catch (InvestigationException exception)
+        {
+            Message = exception.Message;
+        }
+    }
+
+    private void Refresh(Guid? chosen = null, bool touch = false)
+    {
+        if (SessionId is not Guid id || Owner is null) return;
+        try
+        {
+            Sessions.Access(Owner, id, touch, state =>
+            {
+                var snapshot = chosen ?? Snapshot?.Id ?? state.Snapshots.Keys.LastOrDefault();
+                SnapshotOptions = state.Snapshots.Keys.ToArray();
+                Snapshot = state.Snapshots.GetValueOrDefault(snapshot);
+                Reports = state.Reports.GetValueOrDefault(snapshot)?.ToArray() ?? [];
+                Confirmed = state.Consents.GetValueOrDefault(snapshot) == Runner.Destination;
+                Update = state.Outcomes.GetValueOrDefault(snapshot);
+                Available = true;
+                return true;
+            });
+        }
+        catch (InvestigationException exception)
+        {
+            Available = false;
+            Snapshot = null;
+            Reports = [];
+            Message = exception.Message;
+        }
+    }
+
+    private void SelectSnapshot(ChangeEventArgs args)
+    {
+        if (Guid.TryParse(args.Value?.ToString(), out var selected))
+            Refresh(selected, touch: true);
+    }
+
+    private async Task UploadAsync()
+    {
+        if (SessionId is not Guid session || Busy) return;
+        Busy = true;
+        try
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./upload.js");
+            var reply = await module.InvokeAsync<JsonElement>("upload", UploadForm, $"/investigations/{session}/upload");
+            if (reply.TryGetProperty("snapshotId", out var snapshot))
+            {
+                Message = "Batch accepted.";
+                Refresh(snapshot.GetGuid());
+            }
+            else
+                Message = reply.GetProperty("error").GetString();
+        }
+        catch (JSException)
+        {
+            Message = "The upload could not be completed.";
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private void Confirm()
+    {
+        if (SessionId is not Guid id || Snapshot is null || Owner is null) return;
+        TryAction(() => Runner.Confirm(Owner, id, Snapshot.Id));
+        Refresh();
+    }
+
+    private void Decline() => Message = "Source remains local. You can confirm sharing later.";
+
+    private Task AskAsync() => RunAsync(Question);
+
+    private async Task RunAsync(string? question)
+    {
+        if (SessionId is not Guid id || Snapshot is null || Owner is null || Busy) return;
+        Busy = true;
+        Message = "Analysis running.";
+        try
+        {
+            var pending = Runner.RunAsync(Owner, id, Snapshot.Id, question, CancellationToken.None);
+            while (!pending.IsCompleted)
+            {
+                await Task.WhenAny(pending, Task.Delay(400));
+                Refresh();
+                StateHasChanged();
+            }
+            var report = await pending;
+            Message = report.Status switch
+            {
+                "limited" => "Analysis reached its execution limit.",
+                "partial" => "Analysis found supported claims. Some topics still lack evidence.",
+                "insufficient-evidence" => "Analysis ended without a supported answer. See tool activity for the files inspected.",
+                _ => Runner.IsPreview ? "Fixture preview complete." : "Analysis complete."
+            };
+            Question = "";
+        }
+        catch (InvestigationException exception)
+        {
+            Message = exception.Message;
+        }
+        finally
+        {
+            Busy = false;
+            Refresh();
+        }
+    }
+
+    private void Cancel()
+    {
+        if (SessionId is Guid id && Owner is not null)
+            TryAction(() => Runner.Cancel(Owner, id));
+    }
+
+    private void Delete()
+    {
+        if (SessionId is not Guid id || Owner is null) return;
+        TryAction(() =>
+        {
+            Sessions.Close(Owner, id);
+            Navigation.NavigateTo("/", forceLoad: true);
+        });
+    }
+
+    private void TryAction(Action action)
+    {
+        try { action(); }
+        catch (InvestigationException exception) { Message = exception.Message; }
+    }
+}

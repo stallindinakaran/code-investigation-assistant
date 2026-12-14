@@ -1,0 +1,939 @@
+{
+  "version": "1.0.1",
+  "rules": [
+    {
+      "id": "ENG-001",
+      "title": "Focused changes",
+      "description": "Keep changes scoped, reuse existing capabilities and avoid duplicating behavior or adding unnecessary dependencies.",
+      "rationale": "Limit regressions and maintenance cost.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Core Development Principles",
+        "originalSections": [
+          {
+            "heading": "Core Development Principles",
+            "firstLine": 78,
+            "lastLine": 93
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Changes and service design in any language",
+      "exceptions": "Add a dependency when required and no suitable implementation exists.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "ENG-002",
+      "title": "Compatibility",
+      "description": "Preserve required behavior and public contracts, prefer incremental modernization and avoid carrying forward unsafe legacy patterns.",
+      "rationale": "Protect callers and business invariants.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Core Development Principles",
+        "originalSections": [
+          {
+            "heading": "Core Development Principles",
+            "firstLine": 78,
+            "lastLine": 93
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Changes and service design in any language",
+      "exceptions": "An explicitly requested breaking change can alter a contract.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "ENG-003",
+      "title": "Service boundaries",
+      "description": "Inject dependencies through explicit service contracts at composition time, using the language’s idioms.",
+      "rationale": "Make dependencies visible and substitutable.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Core Development Principles",
+        "originalSections": [
+          {
+            "heading": "Core Development Principles",
+            "firstLine": 78,
+            "lastLine": 93
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Changes and service design in any language",
+      "exceptions": "Apply where the language and architecture support a meaningful service contract.",
+      "requirement": "advisory",
+      "verification": "model-assisted",
+      "provenance": "proposed-generalization"
+    },
+    {
+      "id": "ENG-004",
+      "title": "Focused methods",
+      "description": "Give methods a single responsibility and favor clear, maintainable implementations.",
+      "rationale": "Make changes easier to understand and verify.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Implementation Guidelines",
+        "originalSections": [
+          {
+            "heading": "Implementation Guidelines",
+            "firstLine": 94,
+            "lastLine": 108
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Operations and methods in any language",
+      "exceptions": "Judge cohesion in context.",
+      "requirement": "advisory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "ENG-005",
+      "title": "Async I/O and cancellation",
+      "description": "Use available nonblocking I/O where appropriate, propagate cancellation by native mechanisms and avoid redundant worker offloading.",
+      "rationale": "Keep execution responsive and cancellable.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Implementation Guidelines",
+        "originalSections": [
+          {
+            "heading": "Implementation Guidelines",
+            "firstLine": 94,
+            "lastLine": 108
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Operations and methods in any language",
+      "exceptions": "Respect synchronous boundaries, language facilities and target-version constraints.",
+      "requirement": "advisory",
+      "verification": "model-assisted",
+      "provenance": "proposed-generalization"
+    },
+    {
+      "id": "ENG-006",
+      "title": "Configuration and constants",
+      "description": "Use established configuration patterns and meaningful constants or enums where appropriate.",
+      "rationale": "Keep environment settings and meaningful values explicit.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Implementation Guidelines",
+        "originalSections": [
+          {
+            "heading": "Implementation Guidelines",
+            "firstLine": 94,
+            "lastLine": 108
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Operations and methods in any language",
+      "exceptions": "A literal can be clearer when it has no independent meaning.",
+      "requirement": "advisory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "ENG-007",
+      "title": "Boundary validation",
+      "description": "Validate external data at the appropriate boundary and avoid checks for values already guaranteed by the type system or framework.",
+      "rationale": "Keep invalid inputs out of workflows without obscuring invariants.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Nullability and Defensive Coding",
+        "originalSections": [
+          {
+            "heading": "Nullability and Defensive Coding",
+            "firstLine": 109,
+            "lastLine": 119
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Input boundaries and required dependencies",
+      "exceptions": "A check remains appropriate when a guarantee does not hold at the boundary.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "ENG-008",
+      "title": "Meaningful failure handling",
+      "description": "Handle, translate, enrich or log failures where useful. Preserve the original cause when wrapping, reuse existing exception types, avoid exceptions for normal control flow and sanitize client errors.",
+      "rationale": "Preserve diagnostics and protect internal details.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Exception Handling",
+        "originalSections": [
+          {
+            "heading": "Exception Handling",
+            "firstLine": 120,
+            "lastLine": 128
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Failure paths and client-facing errors",
+      "exceptions": "Use the language’s native error mechanisms.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "proposed-generalization",
+      "requirementNotes": "The original C# requirements apply directly to the application. Applying the intent through other languages’ native error facilities is proposed."
+    },
+    {
+      "id": "ENG-009",
+      "title": "Sensitive data",
+      "description": "Never hard-code or commit secrets, store credentials in plaintext, or log sensitive information. For this application, treat uploaded source, snippets, prompts and report text carrying source as sensitive. Use established secure configuration.",
+      "rationale": "Protect confidential material throughout processing.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Logging; Security and Sensitive Data (project-specific upload classification is from the current request)",
+        "originalSections": [
+          {
+            "heading": "Logging",
+            "firstLine": 129,
+            "lastLine": 143
+          },
+          {
+            "heading": "Security and Sensitive Data",
+            "firstLine": 195,
+            "lastLine": 208
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Application telemetry and secret handling",
+      "exceptions": "Applicability depends on the data classification. The uploaded-source application is a project-specific generalization.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "proposed-generalization",
+      "requirementNotes": "Source-derived secret handling is mandatory, and this project constitution independently prohibits logging uploaded source and sensitive derived content."
+    },
+    {
+      "id": "ENG-010",
+      "title": "Diagnostic logging",
+      "description": "Prefer structured contextual logging and avoid duplicate exception logging where a higher boundary handles it.",
+      "rationale": "Support diagnosis with minimal noise.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Logging; Security and Sensitive Data",
+        "originalSections": [
+          {
+            "heading": "Logging",
+            "firstLine": 129,
+            "lastLine": 143
+          },
+          {
+            "heading": "Security and Sensitive Data",
+            "firstLine": 195,
+            "lastLine": 208
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Application telemetry and secret handling",
+      "exceptions": "Use the existing logging facilities.",
+      "requirement": "advisory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "ENG-011",
+      "title": "Security boundaries",
+      "description": "Apply least privilege and preserve existing protections. Identify obvious vulnerabilities and keep certificate and security validation, authentication, authorization and encryption intact.",
+      "rationale": "Limit access and avoid introducing security regressions.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Logging; Security and Sensitive Data",
+        "originalSections": [
+          {
+            "heading": "Logging",
+            "firstLine": 129,
+            "lastLine": 143
+          },
+          {
+            "heading": "Security and Sensitive Data",
+            "firstLine": 195,
+            "lastLine": 208
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Application telemetry and secret handling",
+      "exceptions": "Boundary changes require explicit architectural scope.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "ENG-012",
+      "title": "Bounded concurrency and lifetimes",
+      "description": "Bound concurrent operations, release owned resources and avoid concurrently sharing resources whose lifetime or contract forbids it.",
+      "rationale": "Prevent exhaustion, leaks and invalid concurrent access.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Background Services and Hosted Services",
+        "originalSections": [
+          {
+            "heading": "Background Services and Hosted Services",
+            "firstLine": 173,
+            "lastLine": 184
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Concurrent I/O and resource ownership",
+      "exceptions": "Respect native ownership and concurrency models.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "proposed-generalization",
+      "requirementNotes": "The original hosted-service and bounded concurrency requirements apply directly to the application. Applying equivalent ownership patterns in other languages is proposed."
+    },
+    {
+      "id": "ENG-013",
+      "title": "External service resilience",
+      "description": "Reuse configured clients and resilience mechanisms, account for network failures and preserve available correlation identifiers. Add retries only when the operation is known to be idempotent.",
+      "rationale": "Avoid duplicate side effects and preserve traceability.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Azure and External Services",
+        "originalSections": [
+          {
+            "heading": "Azure and External Services",
+            "firstLine": 185,
+            "lastLine": 194
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Azure or other external network integrations",
+      "exceptions": "Retry support depends on the operation and existing architecture.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "ENG-014",
+      "title": "External service configuration",
+      "description": "Prefer managed identity or established credentials and configure environment-specific resource names, tenant IDs and endpoints.",
+      "rationale": "Keep deployment details and credentials out of source.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Azure and External Services",
+        "originalSections": [
+          {
+            "heading": "Azure and External Services",
+            "firstLine": 185,
+            "lastLine": 194
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Azure or other external network integrations",
+      "exceptions": "Use the established environment credential mechanism where appropriate.",
+      "requirement": "advisory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "ENG-015",
+      "title": "Contract documentation",
+      "description": "Use language-idiomatic documentation for meaningful inputs, outputs and intentional failure behavior.",
+      "rationale": "Make the contract understandable to callers.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "XML Documentation Comments",
+        "originalSections": [
+          {
+            "heading": "XML Documentation Comments",
+            "firstLine": 209,
+            "lastLine": 291
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Contracts in languages other than C#",
+      "exceptions": "Respect language conventions and target version. CLR references, XML phrasing and regions are C#-specific.",
+      "requirement": "advisory",
+      "verification": "model-assisted",
+      "provenance": "proposed-generalization"
+    },
+    {
+      "id": "ENG-016",
+      "title": "Database boundaries and safety",
+      "description": "Preserve transactions and business invariants, keep database access behind the appropriate service boundary and parameterize raw SQL.",
+      "rationale": "Protect data integrity and keep untrusted values separate from query text.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Database and Entity Framework Core",
+        "originalSections": [
+          {
+            "heading": "Database and Entity Framework Core",
+            "firstLine": 144,
+            "lastLine": 158
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Uploaded code that uses a database",
+      "exceptions": "UI boundary guidance applies where such a service owns the operation.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "proposed-generalization"
+    },
+    {
+      "id": "ENG-017",
+      "title": "Efficient data access",
+      "description": "Reuse data-access abstractions and avoid unnecessary materialization, N+1 patterns and looped calls that can reasonably be batched.",
+      "rationale": "Reduce unnecessary I/O and memory use.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Database and Entity Framework Core",
+        "originalSections": [
+          {
+            "heading": "Database and Entity Framework Core",
+            "firstLine": 144,
+            "lastLine": 158
+          }
+        ]
+      },
+      "category": "language-neutral",
+      "applicability": "Uploaded code that uses a database",
+      "exceptions": "Assess query semantics and batching feasibility in context.",
+      "requirement": "advisory",
+      "verification": "model-assisted",
+      "provenance": "proposed-generalization"
+    },
+    {
+      "id": "CS-001",
+      "title": "Type per file",
+      "description": "Put each class, record, interface or enum in its own file named after the type.",
+      "rationale": "Make declarations easy to locate.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Core Development Principles; Design Principles & Codebase Conventions",
+        "originalSections": [
+          {
+            "heading": "Core Development Principles",
+            "firstLine": 78,
+            "lastLine": 93
+          },
+          {
+            "heading": "Design Principles & Codebase Conventions",
+            "firstLine": 66,
+            "lastLine": 77
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# types and application service registration",
+      "exceptions": "The source states no exception. If a declaration is partial or generated, collect project context before reporting a finding.",
+      "requirement": "mandatory",
+      "verification": "deterministic",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-002",
+      "title": "Interface-based explicit DI",
+      "description": "Depend on interfaces for services and register use cases explicitly without reflection scanning. Prefer injection to service location or manual construction of application services.",
+      "rationale": "Make composition inspectable and preserve dependency boundaries.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Core Development Principles; Design Principles & Codebase Conventions",
+        "originalSections": [
+          {
+            "heading": "Core Development Principles",
+            "firstLine": 78,
+            "lastLine": 93
+          },
+          {
+            "heading": "Design Principles & Codebase Conventions",
+            "firstLine": 66,
+            "lastLine": 77
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# types and application service registration",
+      "exceptions": "Inspect the composition root before making a registration finding.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-003",
+      "title": "Method length",
+      "description": "Consider decomposition above approximately 40 lines.",
+      "rationale": "Use length as a prompt to examine cohesion.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Implementation Guidelines",
+        "originalSections": [
+          {
+            "heading": "Implementation Guidelines",
+            "firstLine": 94,
+            "lastLine": 108
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# methods and source layout",
+      "exceptions": "Keep the method intact when splitting would reduce readability or unnecessarily expand scope.",
+      "requirement": "advisory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-004",
+      "title": "Line wrapping",
+      "description": "Introduce line breaks above approximately 160 characters.",
+      "rationale": "Maintain readable source layout.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Implementation Guidelines",
+        "originalSections": [
+          {
+            "heading": "Implementation Guidelines",
+            "firstLine": 94,
+            "lastLine": 108
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# methods and source layout",
+      "exceptions": "The threshold is approximate.",
+      "requirement": "advisory",
+      "verification": "deterministic",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-005",
+      "title": "Async I/O",
+      "description": "Use async I/O APIs when available, await rather than blocking on .Result, .Wait() or .GetAwaiter().GetResult(), propagate a supplied CancellationToken and avoid unnecessary Task.Run for naturally async I/O.",
+      "rationale": "Preserve responsiveness and cancellation.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Implementation Guidelines",
+        "originalSections": [
+          {
+            "heading": "Implementation Guidelines",
+            "firstLine": 94,
+            "lastLine": 108
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# methods and source layout",
+      "exceptions": "Blocking may be required at an existing synchronous boundary.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-006",
+      "title": "Required dependencies",
+      "description": "Respect the nullable configuration and guard required constructor dependencies with ArgumentNullException where applicable. Avoid redundant checks where the type system or framework guarantees a value.",
+      "rationale": "Fail clearly on invalid construction.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Nullability and Defensive Coding",
+        "originalSections": [
+          {
+            "heading": "Nullability and Defensive Coding",
+            "firstLine": 109,
+            "lastLine": 119
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# nullability and constructor dependencies",
+      "exceptions": "Consider actual framework or type guarantees.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-007",
+      "title": "Exceptions and logging",
+      "description": "Preserve the inner exception when wrapping, use existing ILogger<T> infrastructure and prefer named structured properties. Do not use console streams or globally redirect them for application logging.",
+      "rationale": "Preserve diagnostic context and consistent telemetry.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Exception Handling; Logging",
+        "originalSections": [
+          {
+            "heading": "Exception Handling",
+            "firstLine": 120,
+            "lastLine": 128
+          },
+          {
+            "heading": "Logging",
+            "firstLine": 129,
+            "lastLine": 143
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# exception translation and application logging",
+      "exceptions": "Applies to application logging, including exception logging at the appropriate boundary.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced",
+      "requirementNotes": "Using ILogger<T>, preserving the inner exception and avoiding console application logging are mandatory. Named structured properties are preferred."
+    },
+    {
+      "id": "CS-008",
+      "title": "XML type references",
+      "description": "Use <see cref=\"TypeName\"/> when referencing code types in XML documentation.",
+      "rationale": "Keep references navigable.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "XML Documentation Comments > Type References",
+        "originalSections": [
+          {
+            "heading": "XML Documentation Comments > Type References",
+            "firstLine": 213,
+            "lastLine": 216
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# type references",
+      "exceptions": "Applies to references to code types.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-009",
+      "title": "Member variable regions and summaries",
+      "description": "Group member variables under #region Member Variables. Begin their summary comments with Represents the <see cref=\"TypeName\"/> that.",
+      "rationale": "Keep member docs consistent.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "XML Documentation Comments > Member Variables",
+        "originalSections": [
+          {
+            "heading": "XML Documentation Comments > Member Variables",
+            "firstLine": 217,
+            "lastLine": 229
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# member variables",
+      "exceptions": "Applies to member variables.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-010",
+      "title": "Constructor regions and documentation",
+      "description": "Group constructors under #region Constructors and document constructor parameters using CS-012. Apply CS-006 to required dependencies.",
+      "rationale": "Keep construction contracts consistent.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "XML Documentation Comments > Constructors",
+        "originalSections": [
+          {
+            "heading": "XML Documentation Comments > Constructors",
+            "firstLine": 230,
+            "lastLine": 244
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# constructors",
+      "exceptions": "Parameter documentation applies to constructors with parameters.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-011",
+      "title": "Functional method regions and summaries",
+      "description": "Group related methods into functional regions. Start method summaries with Represents the method that.",
+      "rationale": "Make related behavior discoverable.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "XML Documentation Comments > Methods",
+        "originalSections": [
+          {
+            "heading": "XML Documentation Comments > Methods",
+            "firstLine": 245,
+            "lastLine": 260
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# methods",
+      "exceptions": "Region names reflect function.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-012",
+      "title": "XML parameter convention",
+      "description": "Write parameter documentation as The <see cref=\"TypeName\"/> that represents ... and use appropriate CLR references for primitive and framework types where practical.",
+      "rationale": "Describe each argument consistently.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "XML Documentation Comments > Parameters",
+        "originalSections": [
+          {
+            "heading": "XML Documentation Comments > Parameters",
+            "firstLine": 261,
+            "lastLine": 274
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# parameters",
+      "exceptions": "CLR references are qualified by practicality.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-013",
+      "title": "Return documentation",
+      "description": "Document meaningful return values where appropriate and describe what the value represents.",
+      "rationale": "Explain returned semantics.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "XML Documentation Comments > Return Values",
+        "originalSections": [
+          {
+            "heading": "XML Documentation Comments > Return Values",
+            "firstLine": 275,
+            "lastLine": 283
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# return values",
+      "exceptions": "Applies where the return carries meaningful information.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-014",
+      "title": "Contractual exceptions",
+      "description": "Document intentionally contractual exceptions with exception cref and describe when they are thrown.",
+      "rationale": "Make intended failure behavior explicit.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "XML Documentation Comments > Exceptions",
+        "originalSections": [
+          {
+            "heading": "XML Documentation Comments > Exceptions",
+            "firstLine": 284,
+            "lastLine": 291
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# exceptions",
+      "exceptions": "Incidental exceptions are outside this documentation requirement.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-015",
+      "title": "Endpoint and composition conventions",
+      "description": "Follow existing endpoint and middleware patterns, keep endpoints thin where practical, keep business logic in services and use appropriate HTTP status codes. Preserve contracts and security controls, use existing typed options where available and avoid duplicate registrations.",
+      "rationale": "Keep transport and business behavior separate.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "ASP.NET Core and API Code",
+        "originalSections": [
+          {
+            "heading": "ASP.NET Core and API Code",
+            "firstLine": 159,
+            "lastLine": 172
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "ASP.NET Core applications and HTTP endpoints",
+      "exceptions": "Endpoint-specific guidance applies when endpoints exist.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced",
+      "requirementNotes": "Thin endpoints where practical and using an existing strongly typed options model are advisory. Preserve contracts and security controls and avoid duplicate registrations."
+    },
+    {
+      "id": "CS-016",
+      "title": "Hosted-service lifecycle",
+      "description": "Honor cancellation, log actionable failures, dispose resources and create DI scopes for independent operations. Avoid sharing scoped services across concurrent work, unbounded Task.WhenAll or process termination as error handling.",
+      "rationale": "Respect host lifetime and service ownership.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Background Services and Hosted Services",
+        "originalSections": [
+          {
+            "heading": "Background Services and Hosted Services",
+            "firstLine": 173,
+            "lastLine": 184
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "ASP.NET Core hosted services and background operations",
+      "exceptions": "A host termination explicitly required by the architecture is a separate case.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "CS-017",
+      "title": "EF Core I/O",
+      "description": "Use available async EF Core operations and propagate supplied cancellation. Reuse existing contexts and query abstractions.",
+      "rationale": "Keep database access responsive and consistent.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Database and Entity Framework Core",
+        "originalSections": [
+          {
+            "heading": "Database and Entity Framework Core",
+            "firstLine": 144,
+            "lastLine": 158
+          }
+        ]
+      },
+      "category": "csharp",
+      "applicability": "C# uploads using EF Core",
+      "exceptions": "Requires EF Core and available asynchronous APIs.",
+      "requirement": "mandatory",
+      "verification": "model-assisted",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "PROC-001",
+      "title": "Behavioral tests",
+      "description": "Update the smallest relevant test suite for observable behavior, including relevant failure and edge cases. Follow existing conventions and verify affected contracts and dependency boundaries. Preserve existing tests and change expectations only for intentional behavior changes.",
+      "rationale": "Catch regressions at the relevant boundary.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Testing; Design Principles & Codebase Conventions",
+        "originalSections": [
+          {
+            "heading": "Testing",
+            "firstLine": 292,
+            "lastLine": 301
+          },
+          {
+            "heading": "Design Principles & Codebase Conventions",
+            "firstLine": 66,
+            "lastLine": 77
+          }
+        ]
+      },
+      "category": "development-process",
+      "applicability": "Development and behavioral changes",
+      "exceptions": "Select unit, integration or boundary coverage based on the changed behavior.",
+      "requirement": "mandatory",
+      "verification": "manual",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "PROC-002",
+      "title": "Truthful validation",
+      "description": "Build and test affected code, resolve introduced failures, review the diff and check for secrets, debug code, artifacts and environment values. Report changes, tests, commands, actual results, blockers and risks.",
+      "rationale": "Make completion claims auditable.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Build and Validation; Copilot Task Completion",
+        "originalSections": [
+          {
+            "heading": "Build and Validation",
+            "firstLine": 302,
+            "lastLine": 320
+          },
+          {
+            "heading": "Copilot Task Completion",
+            "firstLine": 348,
+            "lastLine": 361
+          }
+        ]
+      },
+      "category": "development-process",
+      "applicability": "Implementation completion",
+      "exceptions": "For environmental blockers, report what could and could not be validated and why.",
+      "requirement": "mandatory",
+      "verification": "manual",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "PROC-003",
+      "title": "Discovery and scope control",
+      "description": "Inspect and search relevant code, identify reuse and smallest scope, resolve material ambiguity before architectural decisions and avoid inventing business rules. Review the final diff, behavior and architectural boundaries. Treat schema and migration changes as explicit scope.",
+      "rationale": "Keep changes intentional and grounded.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Scope Control; When Requirements Are Ambiguous; Core Development Principles",
+        "originalSections": [
+          {
+            "heading": "Scope Control",
+            "firstLine": 321,
+            "lastLine": 338
+          },
+          {
+            "heading": "When Requirements Are Ambiguous",
+            "firstLine": 339,
+            "lastLine": 347
+          },
+          {
+            "heading": "Core Development Principles",
+            "firstLine": 78,
+            "lastLine": 93
+          },
+          {
+            "heading": "Database and Entity Framework Core",
+            "firstLine": 144,
+            "lastLine": 158
+          }
+        ]
+      },
+      "category": "development-process",
+      "applicability": "Before and after an implementation change",
+      "exceptions": "Schema and migration guidance also draws on Database and Entity Framework Core.",
+      "requirement": "mandatory",
+      "verification": "manual",
+      "provenance": "directly-sourced"
+    },
+    {
+      "id": "PROC-004",
+      "title": "Specification workflow",
+      "description": "Use discovery → spec.md → plan.md → tasks.md → implementation → validation.md, then review architecture. Name features and tests by capability. Where modern HTTP APIs exist, keep OpenAPI accurate and Swagger UI environment-controlled.",
+      "rationale": "Make decisions, behavior and validation reviewable.",
+      "source": {
+        "document": "command-copilot-instructions.md (private source attachment)",
+        "heading": "Spec-Driven Development (Prototype Standard)",
+        "originalSections": [
+          {
+            "heading": "Spec-Driven Development (Prototype Standard)",
+            "firstLine": 362,
+            "lastLine": 367
+          }
+        ]
+      },
+      "category": "development-process",
+      "applicability": "New features and material changes",
+      "exceptions": "Referenced prototype constitution, templates and API guidance are unavailable.",
+      "requirement": "mandatory",
+      "verification": "manual",
+      "provenance": "directly-sourced"
+    }
+  ]
+}
